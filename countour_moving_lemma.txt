@@ -1,0 +1,97 @@
+**Contour-moving lemma (sketch for the explicit formula)**
+
+Work with a fixed Schwartz (or compactly-supported smooth) test function \(\varphi:\mathbb{R}\to\mathbb{R}\) whose Fourier transform \(\hat\varphi\) is entire of exponential type and of rapid decay on vertical lines. Let
+\[
+f(s) := \frac{\Lambda'}{\Lambda}(s)\hat\varphi(s)
+\]
+(where \(\Lambda\) is the completed zeta function). The goal is to show that the sum of residues of \(f\) inside a large contour equals the sum of the “archimedean + prime-power” contributions, after the horizontal integrals have been shown to vanish in the limit.
+
+### Contours
+For \(T>0\) and \(0<\sigma_0<1<\sigma_1\) write
+\[
+\begin{align*}
+C_T
+&=
+\text{the rectangle with vertices }
+\sigma_0\pm iT,\;
+\sigma_1\pm iT.
+\end{align*}
+\]
+Orient \(C_T\) positively. Let \(C_T^\text{vert}\) be the two vertical sides and \(C_T^\text{hor}\) the two horizontal sides.
+
+### Residue theorem on the finite contour
+By the residue theorem (already available in Mathlib for meromorphic functions on a domain once a winding-number formalisation is in place)
+\[
+\frac1{2\pi i}\int_{C_T}f(s)\,ds
+=
+\sum_{\rho:\,|\operatorname{Im}\rho|<T}\operatorname{Res}_{s=\rho}f
++
+\operatorname{Res}_{s=0}f
++
+\operatorname{Res}_{s=1}f
++
+\text{(residues at any other poles of \(\Lambda'/\Lambda\) inside \(C_T\))}.
+\]
+The only poles of \(\Lambda'/\Lambda\) are the zeros of \(\Lambda\) (simple, residue \(1\)) and the simple poles at \(s=0,1\) coming from the Gamma factors and the pole of \(\zeta\). Consequently the right-hand side is precisely
+\[
+\sum_{|\gamma_\rho|<T}\hat\varphi(\rho)
++
+\text{(explicit archimedean corrections at \(0\) and \(1\))}.
+\]
+
+### Vertical integrals
+On the right vertical line \(\operatorname{Re}s=\sigma_1>1\) one expands
+\[
+\frac{\Lambda'}{\Lambda}(s)
+=
+-\frac12\log\pi+\frac12\frac{\Gamma'}{\Gamma}(s/2)
+-
+\sum_{n=1}^\infty\frac{\Lambda(n)}{n^s}
+\]
+(the Dirichlet series for \(-\zeta'/\zeta\)). Integrating term-by-term against \(\hat\varphi\) and using Fourier inversion recovers the prime-power contribution
+\[
+\sum_{n=2}^\infty\Lambda(n)\varphi(\log n)
+\]
+plus an archimedean term coming from the Gamma factor.  
+On the left vertical line \(\operatorname{Re}s=\sigma_0\) one applies the functional equation \(\Lambda(1-s)=\Lambda(s)\) and obtains the symmetric contribution evaluated at \(1-s\).
+
+### Horizontal integrals vanish
+The key analytic estimate is
+\[
+\int_{\sigma_0}^{\sigma_1}
+\bigl|f(\sigma\pm iT)\bigr|\,d\sigma
+\to0
+\qquad(T\to\infty).
+\]
+It follows from three ingredients already (or almost) present in Mathlib:
+
+1. Stirling’s formula for \(\Gamma\) (gives polynomial growth of \(\Gamma'/\Gamma\) on horizontal segments);
+2. a convexivity bound for \(\zeta\) (or for \(\Lambda\)) on the strip \(\sigma_0\le\operatorname{Re}s\le\sigma_1\) — e.g. the classical convex bound \(\zeta(\sigma+it)\ll |t|^{c(1-\sigma)^{3/2}}\log|t|\) or any weaker polynomial bound;
+3. the rapid decay of \(\hat\varphi(\sigma+it)\) as \(|t|\to\infty\), uniformly for \(\sigma\) in a compact interval (which follows from the Fourier-transform derivative estimates already formalised).
+
+Combining these three yields an integrable majorant that tends to zero, so the horizontal integrals disappear in the limit \(T\to\infty\).
+
+### Passing to the limit
+Sending \(T\to\infty\) therefore produces the identity
+\[
+\sum_{\rho}\hat\varphi(\rho)
+=
+\text{(archimedean terms involving \(\Gamma\) and \(\varphi\))}
++
+\sum_{n=2}^\infty\Lambda(n)\varphi(\log n).
+\]
+(The sum over zeros is understood in the usual symmetric limit \(\lim_{T\to\infty}\sum_{|\gamma|<T}\).)
+
+### Specialisation to the quadratic form
+When \(\varphi=\varphi_x=\sum_j x_j\varphi_j\) is a finite linear combination of a fixed family of test functions, the left-hand side becomes a quadratic form in the vector \(x\). Taking real parts and using that \(\hat\varphi_x\) is real on the critical line yields exactly the equality
+\[
+Q=\operatorname{wsum}\,zs
+\]
+that appears as the hypothesis `hEF` in the bridge file.
+
+### Formalisation remarks
+- The residue theorem and the notion of a rectangular contour are the main missing pieces of “pure complex analysis”.
+- All growth estimates needed for the horizontal integrals are of a type already present (Stirling, Phragmén–Lindelöf / convexivity, Fourier decay); they only need to be assembled into a single lemma.
+- Once the contour-moving lemma is available for a general meromorphic \(f\) of finite order with controlled growth, the specialisation to \(f=\Lambda'/\Lambda\) is purely algebraic and uses only the functional equation and the Dirichlet series expansion already in Mathlib.
+
+This is the precise analytic step that turns the existing Fourier and zeta infrastructure into the Explicit Formula identity required by `certificate_gives_offline`.

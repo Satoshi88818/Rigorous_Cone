@@ -1,0 +1,89 @@
+/-
+ContourMoving.lean
+Sketch of the key analytic step that produces the Explicit Formula.
+-/
+
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+-- (plus whatever residue / contour infrastructure is eventually available)
+
+open Complex Real MeasureTheory Filter Topology
+
+/-- A test function suitable for the explicit formula:
+    Schwartz, real-valued, with rapidly decaying Fourier transform. -/
+structure TestFunction where
+  φ : ℝ → ℝ
+  schwartz : ContDiff ℝ ⊤ φ          -- or the full Schwartz-space membership
+  rapid_decay : ∀ n : ℕ, Tendsto (fun t ↦ (1 + |t|)^n * |φ t|) atTop (nhds 0)
+  -- Fourier transform is entire of exponential type, real on the real axis, etc.
+  -- (these can be derived from the Schwartz assumption once the FT library is connected)
+
+/-- The completed logarithmic derivative times the Fourier transform. -/
+noncomputable def f (φ : TestFunction) (s : ℂ) : ℂ :=
+  (deriv (completedRiemannZeta) s / completedRiemannZeta s) * (Real.fourier φ.φ s)
+  -- precise normalisation of the Fourier transform must match the convention used later
+
+/-- Rectangular contour with vertical sides at σ₀ < 1 < σ₁ and height ±T. -/
+def rectangle (σ₀ σ₁ T : ℝ) : Path ℂ :=
+  -- Path construction: bottom → right → top → left (positive orientation)
+  sorry
+
+/-- Statement of the finite-contour residue theorem specialised to our f. -/
+theorem residue_theorem_rectangle
+    (φ : TestFunction) (σ₀ σ₁ T : ℝ)
+    (hσ : 0 < σ₀ ∧ σ₀ < 1 ∧ 1 < σ₁)
+    (hT : 0 < T) :
+    (1 / (2 * π * I)) * ∫ s in rectangle σ₀ σ₁ T, f φ s =
+      (∑ ρ in zeros_inside σ₀ σ₁ T, Real.fourier φ.φ ρ)   -- sum over zeros of Λ inside the rectangle
+    + archimedean_residues_at_0_1 φ                     -- explicit residues at 0 and 1
+    := by
+  -- invoke general residue theorem + classification of poles of Λ'/Λ
+  sorry
+
+/-- Horizontal integrals vanish as T → ∞. -/
+theorem horizontal_integrals_vanish
+    (φ : TestFunction) (σ₀ σ₁ : ℝ)
+    (hσ : 0 < σ₀ ∧ σ₀ < 1 ∧ 1 < σ₁) :
+    Tendsto (fun T : ℝ ↦
+      ‖∫ σ in σ₀..σ₁, f φ (σ + I * T)‖ + ‖∫ σ in σ₀..σ₁, f φ (σ - I * T)‖)
+      atTop (nhds 0) := by
+  -- Stirling for Γ + convexivity bound for ζ + rapid decay of ˆφ
+  sorry
+
+/-- Vertical integrals recover the prime-power and archimedean contributions. -/
+theorem vertical_integrals
+    (φ : TestFunction) (σ₀ σ₁ : ℝ)
+    (hσ : 0 < σ₀ ∧ σ₀ < 1 ∧ 1 < σ₁) :
+    Tendsto (fun T ↦
+      (1 / (2 * π * I)) * ∫ s in vertical_sides σ₀ σ₁ T, f φ s)
+      atTop
+      (nhds (archimedean_contribution φ + prime_power_contribution φ)) := by
+  -- Dirichlet series expansion on Re s = σ₁,
+  -- functional equation on Re s = σ₀,
+  -- Fourier inversion
+  sorry
+
+/-- The contour-moving lemma itself. -/
+theorem contour_moving
+    (φ : TestFunction) :
+    -- the sum is understood in the symmetric limit lim_{T→∞} ∑_{|γ|<T}
+    (∑' ρ : nontrivial_zeros, Real.fourier φ.φ ρ)
+    =
+    archimedean_contribution φ
+    + prime_power_contribution φ := by
+  -- combine residue_theorem_rectangle + horizontal_integrals_vanish + vertical_integrals
+  -- and pass to the limit T → ∞
+  sorry
+
+/-- Specialisation to a finite linear combination φ_x = ∑ xⱼ φⱼ
+    yields the quadratic-form identity needed by ExplicitFormulaBridge. -/
+theorem explicit_formula_quadratic
+    (φs : Fin n → TestFunction) (x : Fin n → ℝ)
+    (Q : ℝ)  -- the quadratic form xᵀ B x coming from the Weil matrix
+    (hQ : Q = archimedean_quadratic φs x + prime_power_quadratic φs x) :
+    Q = wsum (zeros_of_φ_x φs x) := by
+  -- apply contour_moving to φ = ∑ xⱼ · φsⱼ,
+  -- take real parts, use that ˆφ is real on the critical line
+  sorry
